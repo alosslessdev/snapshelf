@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>SnapShelf — photo to listing</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">▣</span>
+      <div>
+        <h1>SnapShelf</h1>
+        <p id="healthLine" class="health">connecting…</p>
+      </div>
+    </div>
+    <div class="ws" id="wsStatus" title="realtime connection"><span class="dot"></span></div>
+  </header>
+
+  <main>
+    <!-- ============ SCAN ============ -->
+    <section id="tab-scan" class="tab active">
+      <div class="pickers">
+        <label class="btn primary big">
+          📷 Take photo
+          <input id="scanFile" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="btn ghost big">
+          🖼 Choose file
+          <input id="scanFileAlt" type="file" accept="image/*" hidden>
+        </label>
+      </div>
+
+      <fieldset class="bgpicker">
+        <legend>Background</legend>
+        <div class="chips" id="bgChips">
+          <button class="chip active" data-bg='{"type":"solid","color":"#ffffff"}'>White</button>
+          <button class="chip" data-bg='{"type":"gradient","color":"#ffffff","color_to":"#dbe4ee"}'>Studio</button>
+          <button class="chip" data-bg='{"type":"gradient","color":"#fff7e6","color_to":"#ffd9a0"}'>Warm</button>
+          <button class="chip" data-bg='{"type":"solid","color":"#111827"}'>Dark</button>
+        </div>
+        <label class="switch"><input id="shadowToggle" type="checkbox" checked> drop shadow</label>
+      </fieldset>
+
+      <div class="preview card" id="previewCard" hidden>
+        <div class="preview-tabs">
+          <button class="ptab" data-src="original">Original</button>
+          <button class="ptab active" data-src="product">Product shot</button>
+        </div>
+        <div class="imgwrap">
+          <img id="imgOriginal" alt="original photo" hidden>
+          <img id="imgProduct" alt="product shot with replaced background">
+          <div id="scanSpinner" class="spinner" hidden></div>
+        </div>
+        <p id="scanMeta" class="meta"></p>
+      </div>
+
+      <form id="catalogForm" class="card form" hidden>
+        <h2>Catalog draft <span id="draftSource" class="badge"></span></h2>
+        <label>Name <input id="fName" name="name" required maxlength="120" placeholder="Product title"></label>
+        <label>Categories <input id="fCategories" name="categories" placeholder="electronics, audio"></label>
+        <label>Brand <input id="fBrand" name="brand" maxlength="60"></label>
+        <label>Price (USD) <input id="fPrice" name="price" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label>Barcode
+          <div class="row">
+            <input id="fBarcode" name="barcode" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="8–14 digits">
+            <span id="barcodeSource" class="badge"></span>
+          </div>
+        </label>
+        <label>Quantity
+          <div class="row">
+            <input id="fQuantity" name="quantity" type="number" min="0" max="100000" required inputmode="numeric">
+            <span id="qtySource" class="badge"></span>
+          </div>
+        </label>
+        <label>Description <textarea id="fDescription" name="description" rows="3" maxlength="1000"></textarea></label>
+        <p id="scanWarnings" class="warn" hidden></p>
+        <div class="actions">
+          <button type="submit" class="btn primary big">⬆ Sync to Shopify</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ COUNT ============ -->
+    <section id="tab-count" class="tab">
+      <div class="card">
+        <h2>Live barcode counter</h2>
+        <p class="hint">Point the camera at each item's barcode — every unit seen is counted once per session.</p>
+        <div class="videowrap">
+          <video id="cam" autoplay playsinline muted></video>
+          <div id="camPlaceholder" class="cam-placeholder">camera off</div>
+        </div>
+        <div class="actions row-actions">
+          <button id="camToggle" class="btn primary big">▶ Start scanning</button>
+          <label class="btn ghost big">🖼 Use a photo
+            <input id="countFile" type="file" accept="image/*" capture="environment" hidden>
+          </label>
+        </div>
+        <div class="row session-row">
+          <span class="muted">session <code id="sessionId">—</code></span>
+          <button id="resetCounts" class="btn tiny ghost">reset</button>
+        </div>
+        <table class="counts" id="countTable">
+          <thead><tr><th>Barcode</th><th>Units</th></tr></thead>
+          <tbody><tr><td colspan="2" class="muted">no barcodes seen yet</td></tr></tbody>
+        </table>
+        <p class="total">Total units: <strong id="countTotal">0</strong></p>
+        <div class="actions">
+          <button id="syncCount" class="btn primary big" disabled>⬆ Sync count to Shopify</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INVENTORY ============ -->
+    <section id="tab-inventory" class="tab">
+      <div class="card">
+        <div class="row">
+          <h2>Store inventory</h2>
+          <button id="refreshInv" class="btn tiny ghost">refresh</button>
+        </div>
+        <p class="hint" id="invBackend">backend: …</p>
+        <div id="invList" class="inv-list"><p class="muted">empty store</p></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tabbtn active" data-tab="scan"><span>📷</span>Scan</button>
+    <button class="tabbtn" data-tab="count"><span>🔢</span>Count</button>
+    <button class="tabbtn" data-tab="inventory"><span>🏪</span>Inventory</button>
+  </nav>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

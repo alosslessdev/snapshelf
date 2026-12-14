@@ -1,0 +1,13 @@
+# runtime (cv2, torch, fastapi, httpx, pillow, numpy, pytest come from the
+# system site-packages on this machine; listed here for a fresh install)
+fastapi
+uvicorn
+httpx
+pillow
+numpy
+python-multipart
+rembg
+onnxruntime
+zxing-cpp
+python-barcode
+pytest
